@@ -1,0 +1,66 @@
+#+title: OSED - Scripts
+
+Some Useful scripts i wrote to make my life easier.
+
+* Scripts
+*** Parse Asm
+- Compare an assembly dump and a shellcode file for differences.
+  #+begin_src c
+python parse_asm.py <asm_file> <shellcode_file>
+# inside asm_file should contain a dump from the debugger.
+0e23e6c8 fc
+0e23e6c9 e88f000000
+0e23e6ce 60
+0e23e6cf 89e5
+0e23e6d1 31d2
+0e23e6d3 648b5230
+# Inside of file shellcode
+\xfc\xe8\x8f\x00\x00\x00\x60\x89\xe5\x31\xd2\x64
+\x8b\x52\x30\x8b\x52\x0c\x8b\x52\x14\x8b\x72\x28
+\x0f\xb7\x4a\x26\x31\xff\x31\xc0\xac\x3c\x61\x7c
+# Expected Output
+Differences found:
+Modified at position 331: {\x70\xff\xff} \xff -> \xe9 {\xe9\x9b\xff}
+Modified at position 332: {\xff\xff\xff} \xe9 -> \x9b {\x9b\xff\xff}
+Modified at position 333: {\xff\xff\xe9} \x9b -> \xff {\xff\xff\xff}
+Modified at position 336: {\x9b\xff\xff} \xff -> \x01 {\x01\xc3\x29}
+  #+end_src
+*** ROPDecoder candidates (bad_decoder.py)
+- Give a hex formatted bad characters and it will calculate spit out the necessary values to use for your ROPdecoder.
+  #+begin_src shell
+python decode.py '\x8b\x52\x30\x8b\x52\x0c\x8b\x52\x14\x8b\x72\x28'
+0x01 + 0x8a = 0x8b
+0x01 + 0x51 = 0x52
+0x01 + 0x2f = 0x30
+0x01 + 0x8a = 0x8b
+0x01 + 0x51 = 0x52
+0x01 + 0x0b = 0x0c
+0x01 + 0x8a = 0x8b
+  #+end_src
+*** Bad characters finder.
+- Give it a binary shellcode file and it will decompile and find where the bad characters are.
+  Very useful when writing shellcode.
+  #+begin_src shell
+  python find_badchars.py -s shellcode.bin -b '\x00\x30'
+  #+end_src
+  [[file:img/find_badchars.png][Bad Chars]]
+
+*** Gadgets Finder.
+- It will use Ropper and rp++ to automatically search for juicy gadgets.
+  it will also create a file with all the gadgets and provide a regex commands for u to search for them.
+- Although this is a nice quick way, its best to just use your own simple regex, or ropper search functionally to quickly find gadgets as u write the ROPchain.
+- This script is not written by me, Thanks to [[https://github.com/epi052/osed-scripts][epi052]]
+  #+begin_src shell
+python gadgets.py -f invictus.exe [-b BAD_CHARS [BAD_CHARS ...]] [-a {x86,x86_64}] [-o OUTPUT] [-c] [-s]
+# filter by bad characters
+python gadgets.py -f invictus.exe -b 00 0a
+# Or Just use Ropper search
+ropper -f invictus.exe --search "pop rdi"
+  #+end_src
+*** Another Gadgets Finder.
+- It very similar than Gadget finder (gadgets.py), except this one uses *ROPGadget* and *Ropper* to search for all juicy gadgets and saves them in a file,
+  Just supply it a directory where all *dlls* and *exe* are and it will automatically dump everything.
+  *make sure you remove the bad characters from the file* as it tries to avoid them when searching, which might limit the amount of gadgets provided.
+#+begin_src bash
+./find_chains.sh <DIRECTORY>
+#+end_src
