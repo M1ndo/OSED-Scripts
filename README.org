@@ -43,7 +43,8 @@ python decode.py '\x8b\x52\x30\x8b\x52\x0c\x8b\x52\x14\x8b\x72\x28'
   #+begin_src shell
   python find_badchars.py -s shellcode.bin -b '\x00\x30'
   #+end_src
-  [[file:img/find_badchars.png][Bad Chars]]
+
+  [[file:img/find_badchars.png]]
 
 *** Gadgets Finder.
 - It will use Ropper and rp++ to automatically search for juicy gadgets.
